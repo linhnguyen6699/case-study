@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hôm Nay Uống Gì?</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 40px 36px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background: #f0e9ff;
+      color: #764ba2;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 36px;
+    }
+
+    .drink-box {
+      background: linear-gradient(135deg, #f8f0ff 0%, #fff0f8 100%);
+      border-radius: 20px;
+      padding: 32px 24px;
+      margin-bottom: 28px;
+      border: 1.5px solid #e8d5ff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .drink-box.animating {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0%   { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+
+    .drink-emoji {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .drink-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: #3d2060;
+      margin-bottom: 8px;
+    }
+
+    .drink-name-en {
+      font-size: 13px;
+      color: #a07cc5;
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    .drink-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .tag {
+      background: rgba(118, 75, 162, 0.1);
+      color: #764ba2;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(118, 75, 162, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #f0e9ff;
+      color: #764ba2;
+    }
+
+    .btn-secondary:hover {
+      background: #e4d4ff;
+      transform: translateY(-2px);
+    }
+
+    .streak {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .streak span {
+      color: #764ba2;
+      font-weight: 600;
+    }
+
+    .history-section {
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .history-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fafafa;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .history-item .hi-emoji { font-size: 18px; }
+    .history-item .hi-date { color: #bbb; margin-left: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="date-badge" id="dateBadge"></div>
+    <h1>Hôm Nay Uống Gì? </h1>
+    <p class="subtitle">Để tụi mình chọn giúp bạn nhé!</p>
+
+    <div class="drink-box" id="drinkBox">
+      <span class="drink-emoji" id="drinkEmoji"></span>
+      <div class="drink-name" id="drinkName"></div>
+      <div class="drink-name-en" id="drinkNameEn"></div>
+      <div class="drink-desc" id="drinkDesc"></div>
+      <div class="tags" id="drinkTags"></div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="reroll()"> Đổi cái khác</button>
+      <button class="btn btn-secondary" onclick="dailyPick()"> Hôm nay</button>
+    </div>
+
+    <div class="streak" id="streak"></div>
+
+    <div class="history-section" id="historySection" style="display:none">
+      <div class="history-title">Gần đây</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const DRINKS = [
+      {
+        emoji: "☕", name: "Cà Phê Sữa Đá", en: "Vietnamese Iced Milk Coffee",
+        desc: "Cà phê phin đậm đà pha với sữa đặc, rót qua ly đá lạnh. Vị đắng ngọt hài hòa, đặc trưng của người Việt.",
+        tags: ["Cà phê", "Ngọt", "Mát lạnh"]
+      },
+      {
+        emoji: "🧋", name: "Trà Sữa Trân Châu", en: "Bubble Milk Tea",
+        desc: "Hồng trà thơm kết hợp sữa béo ngậy, thêm trân châu dai dai. Uống một lần là nghiện ngay!",
+        tags: ["Trà sữa", "Ngọt", "Trân châu"]
+      },
+      {
+        emoji: "🥥", name: "Nước Dừa Tươi", en: "Fresh Coconut Water",
+        desc: "Nước dừa nguyên chất mát lành, bổ sung điện giải tự nhiên. Giải nhiệt cực kỳ hiệu quả những ngày nắng.",
+        tags: ["Thanh mát", "Tự nhiên", "Healthy"]
+      },
+      {
+        emoji: "🥑", name: "Sinh Tố Bơ", en: "Avocado Smoothie",
+        desc: "Bơ chín mịn xay cùng sữa đặc và đá, tạo nên ly smoothie béo ngậy, thơm lừng và cực kỳ bổ dưỡng.",
+        tags: ["Smoothie", "Béo ngậy", "Bổ dưỡng"]
+      },
+      {
+        emoji: "🍊", name: "Nước Ép Cam", en: "Fresh Orange Juice",
+        desc: "Cam vắt tươi nguyên chất, giàu vitamin C. Vị chua ngọt dịu nhẹ, tỉnh táo và sảng khoái cả ngày.",
+        tags: ["Vitamin C", "Tươi mát", "Healthy"]
+      },
+      {
+        emoji: "🍋", name: "Chanh Muối Soda", en: "Salted Lemon Soda",
+        desc: "Chanh muối ngâm chua chua mặn mặn, pha với soda tạo bọt. Vị đặc biệt khó quên của đồ uống Việt.",
+        tags: ["Chua mặn", "Soda", "Độc đáo"]
+      },
+      {
+        emoji: "🍵", name: "Matcha Latte", en: "Matcha Latte",
+        desc: "Bột matcha Nhật Bản cao cấp, pha cùng sữa hạnh nhân tạo màu xanh quyến rũ. Thanh tao, nhẹ nhàng.",
+        tags: ["Matcha", "Nhật Bản", "Thanh tao"]
+      },
+      {
+        emoji: "🧃", name: "Nước Ép Dưa Hấu", en: "Watermelon Juice",
+        desc: "Dưa hấu đỏ tươi xay nhuyễn, vắt lấy nước. Ngọt thanh, giải nhiệt tức thì trong những ngày hè.",
+        tags: ["Ngọt thanh", "Giải nhiệt", "Mùa hè"]
+      },
+      {
+        emoji: "🍑", name: "Trà Đào Cam Sả", en: "Peach Tea with Lemongrass",
+        desc: "Trà xanh ướp hương đào chín, thêm cam tươi và sả thơm. Vị thanh mát, hương thơm ngất ngây.",
+        tags: ["Trà", "Hương đào", "Thơm"]
+      },
+      {
+        emoji: "🌿", name: "Nước Mía Gừng", en: "Sugarcane & Ginger Juice",
+        desc: "Nước mía ngọt tự nhiên ép tươi, thêm lát gừng cay nhẹ ấm bụng. Thức uống dân dã mà vô cùng tốt.",
+        tags: ["Tự nhiên", "Ngọt", "Ấm bụng"]
+      },
+      {
+        emoji: "🍓", name: "Smoothie Dâu Tây", en: "Strawberry Smoothie",
+        desc: "Dâu tây tươi đỏ mọng xay với sữa chua và mật ong. Vừa chua vừa ngọt, màu hồng đẹp mắt.",
+        tags: ["Smoothie", "Chua ngọt", "Đẹp mắt"]
+      },
+      {
+        emoji: "🍫", name: "Cacao Nóng", en: "Hot Chocolate",
+        desc: "Cacao nguyên chất pha cùng sữa tươi ấm, thêm chút marshmallow. Ấm lòng trong những ngày se lạnh.",
+        tags: ["Nóng", "Béo ngậy", "Ấm lòng"]
+      },
+      {
+        emoji: "🥤", name: "Soda Việt Quất", en: "Blueberry Soda",
+        desc: "Sốt việt quất tím đậm, pha soda và đá bào. Màu tím huyền bí, vị chua ngọt sảng khoái.",
+        tags: ["Soda", "Chua ngọt", "Màu sắc"]
+      },
+      {
+        emoji: "🫖", name: "Hồng Trà Sữa Tươi", en: "Fresh Milk Tea",
+        desc: "Hồng trà Assam đậm đà pha với sữa tươi không đường, uống lạnh với đá. Tinh tế và thanh lịch.",
+        tags: ["Trà sữa", "Thanh lịch", "Ít ngọt"]
+      },
+      {
+        emoji: "🌺", name: "Nước Hoa Đậu Biếc", en: "Butterfly Pea Flower Tea",
+        desc: "Hoa đậu biếc pha nước cho màu xanh tím huyền bí, thêm chanh màu chuyển tím hồng. Uống đẹp cả hình lẫn vị.",
+        tags: ["Độc đáo", "Đổi màu", "Hoa tự nhiên"]
+      },
+      {
+        emoji: "🍹", name: "Sinh Tố Xoài", en: "Mango Smoothie",
+        desc: "Xoài chín vàng mượt xay cùng sữa chua và đá. Ngọt thơm đặc trưng của mùa hè nhiệt đới.",
+        tags: ["Smoothie", "Ngọt thơm", "Nhiệt đới"]
+      }
+    ];
+
+    function seededRandom(seed) {
+      let x = Math.sin(seed + 1) * 10000;
+      return x - Math.floor(x);
+    }
+
+    function getDayKey(date) {
+      return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    }
+
+    function formatDate(date) {
+      const days = ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+      return `${days[date.getDay()]}, ${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+    }
+
+    function getDailySeed() {
+      const now = new Date();
+      return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    }
+
+    function getStoredPick() {
+      try {
+        const key = 'drink_' + getDayKey(new Date());
+        const stored = localStorage.getItem(key);
+        return stored !== null ? parseInt(stored) : null;
+      } catch { return null; }
+    }
+
+    function storePick(idx) {
+      try {
+        const key = 'drink_' + getDayKey(new Date());
+        localStorage.setItem(key, idx);
+        saveHistory(idx);
+      } catch {}
+    }
+
+    function saveHistory(idx) {
+      try {
+        const history = JSON.parse(localStorage.getItem('drink_history') || '[]');
+        const entry = { idx, date: formatDate(new Date()), ts: Date.now() };
+        const filtered = history.filter(h => h.date !== entry.date);
+        filtered.unshift(entry);
+        localStorage.setItem('drink_history', JSON.stringify(filtered.slice(0, 5)));
+      } catch {}
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('drink_history') || '[]');
+      } catch { return []; }
+    }
+
+    function renderDrink(idx, animate = true) {
+      const drink = DRINKS[idx];
+      const box = document.getElementById('drinkBox');
+
+      if (animate) {
+        box.classList.remove('animating');
+        void box.offsetWidth;
+        box.classList.add('animating');
+      }
+
+      document.getElementById('drinkEmoji').textContent = drink.emoji;
+      document.getElementById('drinkName').textContent = drink.name;
+      document.getElementById('drinkNameEn').textContent = drink.en;
+      document.getElementById('drinkDesc').textContent = drink.desc;
+
+      const tagsEl = document.getElementById('drinkTags');
+      tagsEl.innerHTML = drink.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      const section = document.getElementById('historySection');
+      const list = document.getElementById('historyList');
+
+      if (history.length <= 1) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+
+      list.innerHTML = history.slice(1).map(h => {
+        const d = DRINKS[h.idx];
+        return `<div class="history-item">
+          <span class="hi-emoji">${d.emoji}</span>
+          <span>${d.name}</span>
+          <span class="hi-date">${h.date}</span>
+        </div>`;
+      }).join('');
+    }
+
+    let currentIdx = null;
+
+    function dailyPick() {
+      const stored = getStoredPick();
+      if (stored !== null) {
+        currentIdx = stored;
+      } else {
+        const seed = getDailySeed();
+        currentIdx = Math.floor(seededRandom(seed) * DRINKS.length);
+        storePick(currentIdx);
+      }
+      renderDrink(currentIdx);
+      renderHistory();
+      document.getElementById('streak').innerHTML = 'Đây là gợi ý cố định cho <span>hôm nay</span> của bạn ';
+    }
+
+    function reroll() {
+      let newIdx;
+      do {
+        newIdx = Math.floor(Math.random() * DRINKS.length);
+      } while (newIdx === currentIdx && DRINKS.length > 1);
+      currentIdx = newIdx;
+      storePick(currentIdx);
+      renderDrink(currentIdx);
+      renderHistory();
+      document.getElementById('streak').innerHTML = 'Đã đổi! Nhấn <span>"Hôm nay"</span> để quay lại gợi ý ban đầu';
+    }
+
+    // Init
+    document.getElementById('dateBadge').textContent = formatDate(new Date());
+    dailyPick();
+  </script>
+</body>
+</html>
